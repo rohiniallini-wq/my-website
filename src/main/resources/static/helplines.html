@@ -1,0 +1,174 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Helplines & Authorities | SakhiSetu</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+
+<body>
+
+    <div class="emergency-bar">
+        <strong>Need immediate help?</strong>
+        <a href="tel:112">Call 112</a>
+        <a href="tel:181">Women Helpline 181</a>
+        <a href="tel:1098">Child Helpline 1098</a>
+        <button class="quick-exit" data-quick-exit>Quick Exit</button>
+    </div>
+
+    <header class="site-header">
+        <a class="brand" href="index.html">
+            <span class="brand-mark">S</span>
+            <span>
+                SakhiSetu
+                <small>A Digital Bridge for Women's Grievance Assistance</small>
+            </span>
+        </a>
+
+        <button class="menu-toggle" aria-label="Toggle navigation">☰</button>
+
+        <nav class="main-nav">
+            <a href="index.html">Home</a>
+            <a href="category.html">Get Help</a>
+            <a class="active" href="helplines.html">Helplines</a>
+            <a href="draft.html">Complaint Draft</a>
+            <a href="about.html">About</a>
+            <a href="login.html">Login</a>
+        </nav>
+    </header>
+
+    <main class="page-main">
+
+        <div class="page-intro">
+            <span class="eyebrow">CONTACT DIRECTORY</span>
+            <h1>Helplines & official support</h1>
+            <p>
+                Use the contact details below to reach the relevant service.
+                Always check the latest details on the official source.
+            </p>
+        </div>
+
+        <!-- Helplines loaded from backend -->
+        <div class="helpline-grid" id="helplines-grid" aria-live="polite">
+            <p>Loading support contacts...</p>
+        </div>
+
+        <section class="section">
+            <div class="section-heading">
+                <div>
+                    <span class="eyebrow">OFFICIAL CHANNELS</span>
+                    <h2>Official websites</h2>
+                </div>
+            </div>
+
+            <div class="link-list">
+                <a href="https://www.ncw.gov.in/" target="_blank" rel="noopener">
+                    National Commission for Women <span>↗</span>
+                </a>
+
+                <a href="https://cybercrime.gov.in/" target="_blank" rel="noopener">
+                    National Cyber Crime Reporting Portal <span>↗</span>
+                </a>
+
+                <a href="https://shebox.wcd.gov.in/" target="_blank" rel="noopener">
+                    SHe-Box portal <span>↗</span>
+                </a>
+            </div>
+        </section>
+
+        <div class="disclaimer">
+            <strong>Verification notice</strong>
+            <p>
+                Contact details and authority information must be checked
+                against official sources before publication.
+            </p>
+        </div>
+
+    </main>
+
+    <footer class="site-footer">
+        <span>© SakhiSetu</span>
+        <a href="about.html">About</a>
+    </footer>
+
+    <script src="js/api.js"></script>
+    <script src="js/quickexit.js"></script>
+
+    <script>
+        async function loadHelplines() {
+
+            const container = document.getElementById("helplines-grid");
+
+            try {
+
+                const response = await fetch("/api/helplines");
+
+                if (!response.ok) {
+                    throw new Error("Unable to load helplines");
+                }
+
+                const helplines = await response.json();
+
+                container.replaceChildren();
+
+                if (helplines.length === 0) {
+                    container.textContent = "No helpline details available.";
+                    return;
+                }
+
+                helplines.forEach((helpline) => {
+
+                    const card = document.createElement("article");
+                    card.className = "helpline-card";
+
+                    const icon = document.createElement("span");
+                    icon.className = "category-icon";
+                    icon.textContent = "♡";
+
+                    const heading = document.createElement("h2");
+                    heading.textContent = helpline.name;
+
+                    const number = document.createElement("div");
+                    number.className = "helpline-number";
+                    number.textContent = helpline.number;
+
+                    const description = document.createElement("p");
+                    description.textContent = helpline.description;
+
+                    const callButton = document.createElement("a");
+                    callButton.className = "btn btn-primary btn-small";
+                    callButton.href = "tel:" + helpline.number;
+                    callButton.textContent = "Call " + helpline.number;
+
+                    card.append(icon, heading, number, description, callButton);
+
+                    if (helpline.website) {
+                        const website = document.createElement("a");
+                        website.href = helpline.website;
+                        website.target = "_blank";
+                        website.rel = "noopener noreferrer";
+                        website.textContent = "Visit official website";
+                        card.appendChild(website);
+                    }
+
+                    container.appendChild(card);
+
+                });
+
+            } catch (error) {
+
+                console.error("Helpline error:", error);
+
+                container.textContent =
+                    "Unable to load helplines. Please try again later.";
+
+            }
+        }
+
+        loadHelplines();
+    </script>
+
+</body>
+</html>

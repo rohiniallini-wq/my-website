@@ -1,0 +1,12 @@
+
+package sakhisetu_backend.repository;
+
+import sakhisetu_backend.entity.State;
+import org.springframework.data.jpa.repository.JpaRepository;
+
+import java.util.Optional;
+
+public interface StateRepository extends JpaRepository<State, Integer> {
+
+    Optional<State> findByNameIgnoreCase(String name);
+}
